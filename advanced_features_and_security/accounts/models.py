@@ -6,26 +6,25 @@ from django.db import models
 # Custom User Manager
 # -------------------------------
 class CustomUserManager(BaseUserManager):
-    def create_user(self, username, email=None, password=None, **extra_fields):
-        if not username:
-            raise ValueError("The Username must be set")
+    def create_user(self, username, email, password=None, **extra_fields):
+        """
+        Creates and saves a regular user with the given username, email, and password.
+        """
+        if not email:
+            raise ValueError("The Email must be set")
 
         email = self.normalize_email(email)
-
-        user = self.model(
-            username=username,
-            email=email,
-            **extra_fields
-        )
-
+        user = self.model(username=username, email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, username, email=None, password=None, **extra_fields):
+    def create_superuser(self, username, email, password=None, **extra_fields):
+        """
+        Creates and saves a superuser with the given username, email, and password.
+        """
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("is_active", True)
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("Superuser must have is_staff=True.")
